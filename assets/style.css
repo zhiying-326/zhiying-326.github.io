@@ -323,6 +323,7 @@ h1 {
   font-size: inherit;
 }
 .grid-2 .term-body { font-size: 0.84rem; }
+.hero .term-body { font-size: 0.82rem; }
 .c-comment { color: var(--faint); }
 .c-prompt { color: var(--purple); }
 .c-ok { color: var(--green); }
