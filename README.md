@@ -21,7 +21,8 @@ GitHub Pages 站点：<https://zhiying-326.github.io/>
 chromium --headless=new --window-size=1280,1600 --screenshot=/tmp/shot.png "file://$PWD/index.html"
 ```
 
-页面里的数字（提交数、文件数、Loom 版本、最近提交）是**静态快照**，需要手动更新。
+页面只写不会随升级变化的内容：**不写版本号、提交数、最近提交**（升级不用改页面）。
+概览里的结构数字（模块数、配置档数、主机数）只有在仓库结构变化时才需要手动更新。
 
 ## 改文案后字体缺字
 

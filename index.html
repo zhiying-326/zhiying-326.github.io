@@ -23,7 +23,6 @@
       <a href="#loom">安装器</a>
       <a href="#design">设计</a>
       <a href="#ops">维护</a>
-      <a href="#commits">提交</a>
     </nav>
     <a class="nav-cta" href="https://github.com/zhiying-326/nixos-config" rel="noopener">GitHub ↗</a>
   </header>
@@ -34,12 +33,11 @@
     <section class="hero">
       <div class="hero-text">
         <p class="eyebrow">zhiying-326 / nixos-config</p>
-        <h1>一套配置，<br>装到哪台机器都长一样</h1>
+        <h1>一份配置打底，<br>能力按机器选</h1>
         <p class="lead">
-          通用 NixOS 配置：共享系统模块（<code>modules/</code>）+ home-manager 用户层
-          （<code>home/wzy/</code>），机器专属的硬件、磁盘与引导放在
-          <code>hosts/&lt;name&gt;/</code>。桌面是 niri + Dux Shell，仓库自带交互式安装器
-          <strong>Loom</strong>。
+          共享的系统模块（<code>modules/</code>）+ home-manager 用户层（<code>home/wzy/</code>）打底，
+          机器专属的硬件、磁盘与引导放在 <code>hosts/&lt;name&gt;/</code>。桌面还是无头、
+          要不要虚拟化和 mesh，都在安装器 <strong>Loom</strong> 里按机器勾选；桌面是 niri + Dux Shell。
         </p>
         <ul class="chips" aria-label="技术栈">
           <li>nixos-unstable</li>
@@ -47,7 +45,7 @@
           <li>agenix</li>
           <li>disko</li>
           <li>lantel</li>
-          <li>Loom 0.7.4</li>
+          <li>Loom</li>
           <li>Rust · ratatui</li>
         </ul>
         <div class="actions">
@@ -77,14 +75,14 @@
     <section id="overview" class="section">
       <h2><span class="h-prompt">❯</span> 概览</h2>
       <div class="stats">
-        <div class="stat"><b>2</b><span>台真机<br><em>wujie14 · samsung</em></span></div>
+        <div class="stat"><b>1</b><span>条命令<br><em>live ISO 里 curl … | sudo bash</em></span></div>
+        <div class="stat"><b>3</b><span>层结构<br><em>hosts · profiles · modules</em></span></div>
+        <div class="stat"><b>6</b><span>个配置档<br><em>profiles/，装机时勾选</em></span></div>
         <div class="stat"><b>10</b><span>个系统模块<br><em>modules/</em></span></div>
-        <div class="stat"><b>6</b><span>个配置档<br><em>profiles/</em></span></div>
-        <div class="stat"><b>43</b><span>个 HM 文件<br><em>home/wzy/</em></span></div>
-        <div class="stat"><b>231</b><span>次提交<br><em>main</em></span></div>
-        <div class="stat"><b>0.7.4</b><span>Loom 版本<br><em>installer/loom</em></span></div>
+        <div class="stat"><b>2</b><span>台真机<br><em>wujie14 · samsung</em></span></div>
+        <div class="stat"><b>0</b><span>明文密钥<br><em>secrets 全程 agenix 加密</em></span></div>
       </div>
-      <p class="note">数字是 2026-12-12 的静态快照；页面本身不请求任何接口。</p>
+      <p class="note">以上是仓库结构的静态数据；页面不请求任何接口。</p>
     </section>
 
     <!-- ───────────── architecture ───────────── -->
@@ -159,7 +157,7 @@
       <div class="card wide">
         <header><h3>flake.nix</h3><span class="tag">输入与装配</span></header>
         <ul class="plain">
-          <li>输入：<code>nixpkgs</code>（nixos-unstable）、<code>home-manager</code>、<code>agenix 0.18.0</code>、<code>disko v1.13.0</code>、<code>lantel</code>。</li>
+          <li>输入：<code>nixpkgs</code>（nixos-unstable）、<code>home-manager</code>、<code>agenix</code>、<code>disko</code>、<code>lantel</code>。</li>
           <li><code>mkHost</code> 统一装配：home-manager、agenix、disko + <code>modules/{installer,system,packages,secrets}.nix</code>，再叠加 host 目录。</li>
           <li>自动发现：扫描 <code>hosts/</code>，同时有 <code>settings.nix</code> 与 <code>hardware-report.json</code> 的目录即成为 host。</li>
           <li>包：<code>packages.loom</code> / <code>loom-static</code>（随仓库携带静态 musl 二进制）。</li>
@@ -172,39 +170,26 @@
     <!-- ───────────── hosts ───────────── -->
     <section id="hosts" class="section">
       <h2><span class="h-prompt">❯</span> 主机</h2>
-      <p class="section-lead">两台真机都由 Loom 安装，配置已提交回仓库；<code>hosts/0_template/</code> 是安装器用的模板。</p>
+      <p class="section-lead">
+        装好的机器把配置提交回 <code>hosts/&lt;name&gt;/</code>，之后当普通 NixOS 配置维护；
+        新机器由 Loom 生成这个目录。<code>hosts/0_template/</code> 是安装器用的模板。
+      </p>
 
       <div class="grid-2">
         <article class="card host">
-          <header><h3>wujie14</h3><span class="tag ok">主力机 · 桌面</span></header>
-          <dl class="kv">
-            <dt>机型</dt><dd>MECHREVO 无界14 GX4HRXL</dd>
-            <dt>CPU / GPU</dt><dd>AMD Ryzen 7 8845HS · Radeon 780M（amdgpu + Mesa）</dd>
-            <dt>内存</dt><dd>16 GiB，zram 约 7.5 GiB（min(RAM/2, 8 GiB)）</dd>
-            <dt>磁盘</dt><dd>Topmore Aquarius 2.05T NVMe，LUKS2 + btrfs；Windows 保留在另一块 YMTC 1T</dd>
-            <dt>mesh</dt><dd><code>10.126.126.1/24</code>（EasyTier <code>easytier0</code>）</dd>
-            <dt>SSH</dt><dd>仅在 <code>easytier0</code> 放行 22，仅 <code>wzy</code> 密钥登录，root 禁止</dd>
-          </dl>
+          <header><h3>wujie14</h3><span class="tag ok">桌面主力机</span></header>
+          <p class="host-desc">笔记本，日常桌面，同时是虚拟化宿主机。</p>
           <ul class="chips small">
             <li>desktop</li><li>virtualisation</li><li>lantel-agent</li><li>mesh</li>
           </ul>
-          <p class="host-foot">内核 <code>linuxPackages_latest</code>；systemd-boot，Secure Boot 关闭。</p>
         </article>
 
         <article class="card host">
-          <header><h3>samsung</h3><span class="tag">常开节点 · headless</span></header>
-          <dl class="kv">
-            <dt>机型</dt><dd>SAMSUNG NP910S3L-M04CN</dd>
-            <dt>CPU</dt><dd>Intel Celeron 3855U @ 1.60GHz</dd>
-            <dt>内存</dt><dd>4 GiB</dd>
-            <dt>磁盘</dt><dd>MG BGM3M7 256GB SSD（by-id），LUKS2 + btrfs</dd>
-            <dt>mesh</dt><dd><code>10.126.126.2/24</code>（EasyTier <code>easytier0</code>）</dd>
-            <dt>面板</dt><dd>Lantel <code>http://10.126.126.2:8484</code>，agent <code>:8485</code>，只在 mesh 内放行</dd>
-          </dl>
+          <header><h3>samsung</h3><span class="tag">常开无头节点</span></header>
+          <p class="host-desc">老机器常年开着，跑监控面板与 core。</p>
           <ul class="chips small">
             <li>headless</li><li>lantel</li><li>lantel-agent</li><li>mesh</li>
           </ul>
-          <p class="host-foot">合盖不挂起（三个 logind 开关都忽略），保证 mesh 与 SSH 不断。</p>
         </article>
       </div>
     </section>
@@ -213,7 +198,7 @@
     <section id="loom" class="section">
       <h2><span class="h-prompt">❯</span> 安装器 Loom</h2>
       <p class="section-lead">
-        Loom 是唯一的交互前端（Rust / ratatui，0.7.4），后端是同一个静态二进制
+        Loom 是唯一的交互前端（Rust / ratatui），后端是同一个静态二进制
         <code>installer/bin/loom</code>。TUI 依次收集：
       </p>
 
@@ -233,7 +218,7 @@
         <div class="term">
           <div class="term-bar">
             <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
-            <span class="term-title">后端查询子命令（协议 v1.4，纯 JSON）</span>
+            <span class="term-title">后端查询子命令（纯 JSON）</span>
             <button class="copy" type="button" data-copy="#loom-sub">复制</button>
           </div>
           <pre class="term-body" id="loom-sub"><code><span class="c-comment"># 候选整盘（排除 live 启动盘）</span>
@@ -376,21 +361,6 @@ sudo "$(command -v agenix)" -e secrets/mihomo-config.yaml.age \
     </section>
 
     <!-- ───────────── commits ───────────── -->
-    <section id="commits" class="section">
-      <h2><span class="h-prompt">❯</span> 最近提交</h2>
-      <p class="section-lead">静态快照（截至 2026-12-12），完整历史见 <a href="https://github.com/zhiying-326/nixos-config/commits/main" rel="noopener">GitHub ↗</a>。</p>
-      <ul class="commits">
-        <li><code>b52936a</code><time datetime="2026-12-12">2026-12-12</time><span>pi: bump pi-hermes-memory to 0.13.0, prune stale versions on activation</span></li>
-        <li><code>ef1c314</code><time datetime="2026-12-12">2026-12-12</time><span>flake: update lantel to the v0.3.0 prebuilt binaries</span></li>
-        <li><code>0427349</code><time datetime="2026-12-12">2026-12-12</time><span>flake: update lantel to the v0.2.1 prebuilt binaries</span></li>
-        <li><code>fb6556a</code><time datetime="2026-12-12">2026-12-12</time><span>monitoring: remove the legacy gatus/netdata modules</span></li>
-        <li><code>53273c6</code><time datetime="2026-12-12">2026-12-12</time><span>flake: update lantel to the v0.2.0 prebuilt binaries</span></li>
-        <li><code>c5d1222</code><time datetime="2026-12-12">2026-12-12</time><span>monitoring: replace gatus/netdata with lantel agent and checks</span></li>
-        <li><code>86db91a</code><time datetime="2026-12-12">2026-12-12</time><span>profiles: headless 盒盖不挂起</span></li>
-        <li><code>65d9eec</code><time datetime="2026-12-12">2026-12-12</time><span>hosts: samsung 重装后更新生成配置</span></li>
-        <li><code>12cac26</code><time datetime="2026-12-12">2026-12-12</time><span>secrets: base/mesh age key 分离；loom 0.7.4 支持双 key 与虚拟化</span></li>
-      </ul>
-    </section>
   </main>
 
   <footer class="footer">
@@ -399,9 +369,10 @@ sudo "$(command -v agenix)" -e secrets/mihomo-config.yaml.age \
       <a href="https://github.com/zhiying-326/lantel" rel="noopener">lantel</a>
       <a href="https://github.com/zhiying-326/nixos-config/blob/main/docs/install-real-hardware.md" rel="noopener">安装文档</a>
       <a href="https://github.com/zhiying-326/nixos-config/blob/main/docs/installer-design.md" rel="noopener">安装器设计</a>
+      <a href="https://github.com/zhiying-326/nixos-config/commits/main" rel="noopener">提交历史</a>
       <a href="/nix">短链 /nix</a>
     </div>
-    <p class="footer-note">静态页面，无外部请求；数据为 2026-12-12 快照。安装器短链保持不变：</p>
+    <p class="footer-note">静态页面，无外部请求。安装器短链保持不变：</p>
     <pre class="footer-cmd"><code>curl -fsSL https://zhiying-326.github.io/nix | sudo bash</code></pre>
     <p class="footer-note">字体 Maple Mono（SIL OFL 1.1），子集化后自托管。</p>
   </footer>

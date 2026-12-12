@@ -463,23 +463,7 @@ ul.plain li::before {
 
 /* ───────── hosts ───────── */
 
-.kv {
-  display: grid;
-  grid-template-columns: max-content minmax(0, 1fr);
-  gap: 0.35rem 1rem;
-  margin: 0.7rem 0 0;
-  font-size: 0.9rem;
-}
-.kv dt { color: var(--faint); }
-.kv dd { margin: 0; color: var(--dim); }
-
-.host-foot {
-  margin: 0.9rem 0 0;
-  padding-top: 0.7rem;
-  border-top: 1px solid var(--line-soft);
-  color: var(--faint);
-  font-size: 0.85rem;
-}
+.host-desc { margin: 0; color: var(--dim); font-size: 0.9rem; }
 
 /* ───────── loom steps ───────── */
 
@@ -537,31 +521,6 @@ ul.plain li::before {
 }
 .callouts b { color: var(--yellow); font-weight: 700; }
 
-/* ───────── commits ───────── */
-
-.commits {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-  border: 1px solid var(--line-soft);
-  border-radius: var(--radius);
-  overflow: hidden;
-}
-.commits li {
-  display: grid;
-  grid-template-columns: 5.2rem 6.4rem minmax(0, 1fr);
-  gap: 0.9rem;
-  align-items: baseline;
-  padding: 0.5rem 1rem;
-  background: var(--panel);
-  border-bottom: 1px solid var(--line-soft);
-  font-size: 0.89rem;
-}
-.commits li:last-child { border-bottom: 0; }
-.commits code { background: none; border: 0; padding: 0; color: var(--blue); }
-.commits time { color: var(--faint); }
-.commits span { color: var(--dim); overflow-wrap: anywhere; }
-
 /* ───────── footer ───────── */
 
 .footer {
@@ -609,10 +568,6 @@ ul.plain li::before {
   main { padding: 0 1.1rem 1.5rem; }
   .term-body { font-size: 0.8rem; }
   .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .commits li { grid-template-columns: 4.6rem minmax(0, 1fr); }
-  .commits time { display: none; }
-  .kv { grid-template-columns: minmax(0, 1fr); gap: 0.1rem; }
-  .kv dd { margin-bottom: 0.45rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {
